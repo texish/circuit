@@ -1,7 +1,7 @@
-module tests.packages.diagrams
+module circuit
 
 // The gates of the package `circuit`, whose leads run from their pins to their bodies.
-import tests.engine.assertNear
+import texish.testing.{assertAt, assertNear, Diagram, diagrams, near, Point as Spot}
 
 private gate(body: string, preamble: string = "") -> (Diagram, string -> Spot) =
   drawn(body, preamble)

@@ -1,9 +1,25 @@
-module tests.packages.diagrams
+module circuit
 
 // The `circuit` package: parts between two points, their labels, their pins, and the wires that join them.
 import avin.math
-import tests.engine.assertNear
 import texish.layout.Anchor
+
+import texish.testing.{
+  alike,
+  assertAt,
+  assertNear,
+  attempt as attempted,
+  close,
+  Diagram,
+  diagramsOf,
+  Label,
+  near,
+  only,
+  pinOf,
+  Point as Spot,
+  refuses,
+  tone,
+}
 
 // What `body` draws in a circuit, and where the points it names are. The names end with the circuit, so for each it is
 // drawn once more with a name for the point that does not.

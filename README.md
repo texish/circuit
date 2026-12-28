@@ -6,6 +6,12 @@ The package `circuit` draws schematics of electronics, and the gates of digital 
 \use{circuit}
 ```
 
+It comes with texish. A project with a manifest names it, with the version that it is set with:
+
+```sh
+texish add circuit
+```
+
 ## Example
 
 ```texish
