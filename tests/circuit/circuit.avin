@@ -24,7 +24,7 @@ import texish.testing.{
 // What `body` draws in a circuit, and where the points it names are. The names end with the circuit, so for each it is
 // drawn once more with a name for the point that does not.
 drawn(body: string, preamble: string = "") -> (Diagram, string -> Spot)
-  read(more: string) = attempted(s"\\use{circuit}$preamble\\circuit {$body$more}")
+  read(more: string) = attempted(s"\\usepackage{circuit}$preamble\\circuit {$body$more}")
   val named = (name: string) -> pinOf(read(s"\\global\\coordinate{found}{($name)}"), "found")
   (only(diagramsOf(read(""))), named)
 
@@ -75,17 +75,17 @@ namedEnds()
   assert(made.reaches(144.0, 0.0))
 
 private val twoTerminals = [
-  "resistor", "resistor kind:variable", "thermistor", "photoresistor", "capacitor",
-  "capacitor kind:polarized", "inductor", "fuse", "lamp", "switch", "pushbutton", "loudspeaker",
-  "buzzer", "buzzer kind:polarized", "battery", "source", "source kind:current",
-  "source kind:alternating", "ammeter", "voltmeter", "ohmmeter", "diode", "diode kind:zener",
-  "diode kind:light", "diode kind:photo",
+  "resistor", "resistor[kind=variable]", "thermistor", "photoresistor", "capacitor",
+  "capacitor[kind=polarized]", "inductor", "fuse", "lamp", "switch", "pushbutton", "loudspeaker",
+  "buzzer", "buzzer[kind=polarized]", "battery", "source", "source[kind=current]",
+  "source[kind=alternating]", "ammeter", "voltmeter", "ohmmeter", "diode", "diode[kind=zener]",
+  "diode[kind=light]", "diode[kind=photo]",
 ]
 
 @test("every part with two terminals is drawn between its points, in both standards")
 everyPart()
   for part in twoTerminals, style in ["ansi", "iec"] do
-    val made = circuit(s"\\$part {(20,50) (120,50)}", s"\\set circuitstandard {$style}")
+    val made = circuit(s"\\$part{(20,50) (120,50)}", s"\\set circuitstandard {$style}")
     if not made.reaches(20.0, 50.0) or not made.reaches(120.0, 50.0) then
       fail(s"$part ($style) does not reach its points")
     assertWithin(made.points.map(_.0), 20.0, 120.0)
@@ -102,20 +102,20 @@ private footOf(part: string, text: string) -> Spot = (circuit(part) label text).
 @test("a label is above a level part and right of an upright one, whichever way it runs")
 labelSides()
   for ends in ["(0,0) (100,0)", "(100,0) (0,0)"]
-    val label = circuit(s"\\resistor [R1]{$ends}") label "R1"
+    val label = circuit(s"\\resistor[R1]{$ends}") label "R1"
     assertNear(label.at.1, 14.0, 0.000001)
     assertNear(label.middle.0, 50.0, 0.000001)
   for ends in ["(0,0) (0,100)", "(0,100) (0,0)"]
-    val label = circuit(s"\\resistor [R]{$ends}") label "R"
+    val label = circuit(s"\\resistor[R]{$ends}") label "R"
     assertNear(label.at.0, 14.0, 0.000001)
     assertNear(label.middle.1, 50.0, 0.000001)
 
 @test("a label goes to the side it is given")
 givenSides()
-  val below = circuit(raw"\resistor side:below [R]{(0,0) (100,0)}") label "R"
+  val below = circuit(raw"\resistor[R, side=below]{(0,0) (100,0)}") label "R"
   assertNear(below.at.1 + below.box.ascent, -14.0, 0.000001)
   assertNear(below.middle.0, 50.0, 0.000001)
-  val left = circuit(raw"\resistor side:left [R]{(0,0) (0,100)}") label "R"
+  val left = circuit(raw"\resistor[R, side=left]{(0,0) (0,100)}") label "R"
   assertNear(left.at.0 + left.box.width, -14.0, 0.000001)
   assertNear(left.middle.1, 50.0, 0.000001)
 
@@ -132,14 +132,14 @@ buzzers()
       ("(0,0)", "(100,0)"),
       ("(100,0)", "(0,0)"),
     ]
-      val made = circuit(s"\\buzzer side:$side {$from $to}", standard)
+      val made = circuit(s"\\buzzer[side=$side]{$from $to}", standard)
       // as far from the line as a circle beside it, and on the other side no farther than the box
       val ys = made.points.map(_.1 * sign)
       assertNear(ys.max, 10.0, 0.001)
       assertNear(ys.min, if style == "ansi" then -6.0 else 0.0, 0.001)
     // the plus has its arms 2 long, 4 before the sign
     val plain = circuit(raw"\buzzer{(0,0) (100,0)}", standard)
-    val polar = circuit(raw"\buzzer kind:polarized {(0,0) (100,0)}", standard)
+    val polar = circuit(raw"\buzzer[kind=polarized]{(0,0) (100,0)}", standard)
     val start = if style == "ansi" then 44.0 else 43.5
     assertEq(polar.points.length, plain.points.length + 4)
     for (x, y) in [(-2.0, 0.0), (2.0, 0.0), (0.0, -2.0), (0.0, 2.0)]
@@ -148,13 +148,13 @@ buzzers()
 @test("the labels of parts in a row stand on one line, with a subscript or a tail too")
 labelsInARow()
   for part in twoTerminals, style in ["ansi", "iec"], label in ["C", "$R_1$", "g"]
-    val made = circuit(s"\\$part [$label]{(0,0) (100,0)}", s"\\set circuitstandard {$style}")
+    val made = circuit(s"\\$part[$label]{(0,0) (100,0)}", s"\\set circuitstandard {$style}")
     val feet = made.labels.filter(_.at.1 > 10.0).map(_.at.1)
     if feet.length != 1 or not close(feet(0), 14.0) then fail(s"$part [$label] ($style): $feet")
 
 @test("the lines of a label are one under another, the last on the line of the others")
 labelOfTwoLines()
-  val made = circuit(raw"\resistor [R \\ 30]{(0,0) (100,0)}")
+  val made = circuit(raw"\resistor[R \\ 30]{(0,0) (100,0)}")
   assertEq(made.labels.length, 1)
   assertNear(made.labels(0).at.1, 14.0, 0.000001)
   assert(made.labels(0).box.ascent > 12.0)
@@ -174,7 +174,7 @@ slantedLabels()
   val slants = [(80, 10), (80, 40), (60, 60), (30, 80), (5, 80), (-60, 60), (-80, 20), (60, -60)]
   val sides = ["auto", "above", "below", "left", "right"]
   for (x, y) in slants, side in sides, text in ["R", "R = 100k"]
-    val made = circuit(s"\\resistor side:$side [$text]{(200,200) (${200 + x},${200 + y})}")
+    val made = circuit(s"\\resistor[$text, side=$side]{(200,200) (${200 + x},${200 + y})}")
     val end = (200.0 + real(x), 200.0 + real(y))
     val label = made label text
     assertNear(clearance(label, (200.0, 200.0), end), 14.0, 0.0001)
@@ -190,8 +190,8 @@ slantedLabels()
 
 @test("the label of an LED is on the side away from its rays")
 ledLabel()
-  for kind in ["diode kind:light", "diode kind:photo", "photoresistor"], side in ["above", "below"]
-    val made = circuit(s"\\$kind side:$side [D]{(0,0) (100,0)}")
+  for kind in ["diode[kind=light]", "diode[kind=photo]", "photoresistor"], side in ["above", "below"]
+    val made = circuit(s"\\$kind[D, side=$side]{(0,0) (100,0)}")
     val label = (made label "D").at.1
     val rays = made.points.filter(p -> math.abs(p.1) > 7.0)
     assert(rays.nonEmpty)
@@ -200,7 +200,7 @@ ledLabel()
 @test("the third end of a potentiometer is its wiper, and the label is on the other side")
 wiper()
   for (wiper, x, y) in [("(50,-30)", 50.0, -30.0), ("(50,30)", 50.0, 30.0), ("(90,30)", 90.0, 30.0)]
-    val made = circuit(s"\\potentiometer [P]{(0,0) (100,0) $wiper}")
+    val made = circuit(s"\\potentiometer[P]{(0,0) (100,0) $wiper}")
     assert(made.reaches(x, y))
     assert((made label "P").at.1 * y < 0.0)
 
@@ -255,8 +255,8 @@ junction()
 @test("a wire turns level with one point or the other, or runs through many")
 wires()
   for (wire, path) in [
-    (raw"\wire route:hv {(0,0) (50,30)}", [(0.0, 0.0), (50.0, 0.0), (50.0, 30.0)]),
-    (raw"\wire route:vh {(0,0) (50,30)}", [(0.0, 0.0), (0.0, 30.0), (50.0, 30.0)]),
+    (raw"\wire[route=hv]{(0,0) (50,30)}", [(0.0, 0.0), (50.0, 0.0), (50.0, 30.0)]),
+    (raw"\wire[route=vh]{(0,0) (50,30)}", [(0.0, 0.0), (0.0, 30.0), (50.0, 30.0)]),
     (
       raw"\wire{(0,0) (10,0) (10,10) (20,10)}",
       [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (20.0, 10.0)],
@@ -274,31 +274,31 @@ private pinsAt(part: string, pins: (string, real, real)*)
 @test("a transistor has pins for its base, collector and emitter, or gate, drain and source")
 transistorPins()
   pinsAt(
-    raw"\transistor at:(100,100) {Q}{}",
+    raw"\transistor[at=(100,100)]{Q}{}",
     ("Q.base", 80.0, 100.0),
     ("Q.collector", 106.0, 120.0),
     ("Q.emitter", 106.0, 80.0),
   )
   pinsAt(
-    raw"\transistor kind:pnp at:(100,100) {Q}{}",
+    raw"\transistor[kind=pnp, at=(100,100)]{Q}{}",
     ("Q.emitter", 106.0, 120.0),
     ("Q.collector", 106.0, 80.0),
   )
   pinsAt(
-    raw"\transistor kind:nmos at:(100,100) {M}{}",
+    raw"\transistor[kind=nmos, at=(100,100)]{M}{}",
     ("M.gate", 80.0, 100.0),
     ("M.drain", 106.0, 120.0),
     ("M.source", 106.0, 80.0),
   )
   pinsAt(
-    raw"\transistor kind:pmos at:(100,100) {M}{}",
+    raw"\transistor[kind=pmos, at=(100,100)]{M}{}",
     ("M.source", 106.0, 120.0),
     ("M.drain", 106.0, 80.0),
   )
 
 @test("a mirrored transistor has its base on the right")
 mirrored()
-  val (made, pin) = drawn(raw"\transistor mirror:on at:(100,100) {Q1}{Q}")
+  val (made, pin) = drawn(raw"\transistor[mirror, at=(100,100)]{Q1}{Q}")
   assertAt(pin("Q1.base"), 120.0, 100.0)
   assertAt(pin("Q1.collector"), 94.0, 120.0)
   assert(made.reaches(120.0, 100.0))
@@ -307,15 +307,15 @@ mirrored()
 
 @test("the circle around a transistor can be left off")
 envelope()
-  val with = circuit(raw"\transistor at:(100,100) {}{}")
-  val without = circuit(raw"\transistor at:(100,100) {}{}", raw"\set circuitenvelope {off}")
+  val with = circuit(raw"\transistor[at=(100,100)]{}{}")
+  val without = circuit(raw"\transistor[at=(100,100)]{}{}", raw"\set circuitenvelope {false}")
   assertEq(with.shapes.length, without.shapes.length + 1)
 
 @test("the inverting input of an op-amp is on top unless the other is asked for")
 opAmpPins()
   for part in ["amplifier", "comparator"]
     pinsAt(
-      s"\\$part at:(100,100) {U1}{}",
+      s"\\$part[at=(100,100)]{U1}{}",
       ("U1.minus", 70.0, 110.0),
       ("U1.plus", 70.0, 90.0),
       ("U1.out", 130.0, 100.0),
@@ -323,25 +323,25 @@ opAmpPins()
       ("U1.below", 100.0, 88.0),
     )
     pinsAt(
-      s"\\$part top:plus at:(100,100) {U1}{}",
+      s"\\$part[top=plus, at=(100,100)]{U1}{}",
       ("U1.plus", 70.0, 110.0),
       ("U1.minus", 70.0, 90.0),
     )
 
 @test("for IEC an amplifier is a rectangle with its sign")
 iecAmplifiers()
-  val made = circuit(raw"\comparator at:(100,100) {K}{}", raw"\set circuitstandard {iec}")
+  val made = circuit(raw"\comparator[at=(100,100)]{K}{}", raw"\set circuitstandard {iec}")
   assertEq(made.texts, ["COMP"])
   assert(made.reaches(122.0, 124.0))
 
 @test("the words of an amplifier are in it where there is room, and else over it")
 amplifierWords()
-  assert((circuit(raw"\amplifier at:(100,100) {}{K}") label "K").at.1 < 100.0)
-  assert((circuit(raw"\amplifier at:(100,100) {}{TL071-A}") label "TL071-A").at.1 > 124.0)
+  assert((circuit(raw"\amplifier[at=(100,100)]{}{K}") label "K").at.1 < 100.0)
+  assert((circuit(raw"\amplifier[at=(100,100)]{}{TL071-A}") label "TL071-A").at.1 > 124.0)
 
 @test("an IC has a pin for each name, those of a side centred on the box")
 icPins()
-  val (made, pin) = drawn(raw"\chip leftpins:{A B C} rightpins:{X Y} at:(200,200) {U1}{IC}")
+  val (made, pin) = drawn(raw"\chip[leftpins=A B C, rightpins=X Y, at=(200,200)]{U1}{IC}")
   val left = pin("U1.A").0
   val right = pin("U1.X").0
   for (name, x, y) in [
@@ -357,33 +357,33 @@ icPins()
 
 @test("the name of a pin may have digits")
 pinDigits()
-  val (_, pin) = drawn(raw"\chip leftpins:{A0 A1} rightpins:Q0 at:(200,200) {U2}{}")
+  val (_, pin) = drawn(raw"\chip[leftpins=A0 A1, rightpins=Q0, at=(200,200)]{U2}{}")
   assertNear(pin("U2.A1").1, 193.0, 0.000001)
   assertNear(pin("U2.Q0").1, 200.0, 0.000001)
 
 @test("a part stands at a point, or beside something with a gap between the borders")
 places()
-  val first = raw"\transistor at:(100,100) {Q}{}"
+  val first = raw"\transistor[at=(100,100)]{Q}{}"
   for (place, x, y) in [
-    ("right:Q gap:10", 125.0, 100.0),
-    ("right:Q", 140.0, 100.0),
+    ("right=Q, gap=10", 125.0, 100.0),
+    ("right=Q", 140.0, 100.0),
     ("", 140.0, 100.0),
-    ("right:(0,50) gap:7", 7.0, 50.0),
-    ("right:Q.collector gap:4 pin:base", 110.0, 120.0),
-    ("pin:base at:(5,6)", 5.0, 6.0),
-    ("below:Q gap:10", 80.0, 50.0),
-    ("above:Q gap:10", 80.0, 150.0),
+    ("right=(0,50), gap=7", 7.0, 50.0),
+    ("right=Q.collector, gap=4, pin=base", 110.0, 120.0),
+    ("pin=base, at=(5,6)", 5.0, 6.0),
+    ("below=Q, gap=10", 80.0, 50.0),
+    ("above=Q, gap=10", 80.0, 150.0),
   ]
-    val (_, pin) = drawn(s"$first\\transistor $place {R}{}")
+    val (_, pin) = drawn(s"$first\\transistor[$place]{R}{}")
     if not near(pin("R.base"), (x, y)) then fail(s"'$place': ${pin("R.base")}, not ($x, $y)")
-  val (_, pin) = drawn(raw"\transistor at:(100,100) {Q}{}\transistor left:Q gap:10 {R}{}")
+  val (_, pin) = drawn(raw"\transistor[at=(100,100)]{Q}{}\transistor[left=Q, gap=10]{R}{}")
   assertAt(pin("R.base"), 35.0, 100.0)
 
 @test(
   "a part without a place goes on in the direction of the circuit, and the first is at the origin"
 )
 direction()
-  val source = raw"\use{circuit}\circuit direction:below {\andgate{A}{}\andgate{B}{}\global\coordinate{b}{(B.out)}\global\coordinate{a}{(A.out)}}"
+  val source = raw"\usepackage{circuit}\circuit[direction=below]{\andgate{A}{}\andgate{B}{}\global\coordinate{b}{(B.out)}\global\coordinate{a}{(A.out)}}"
   val done = attempted(source)
   assertAt(pinOf(done, "a"), 23.0, 0.0)
   assertAt(pinOf(done, "b"), 23.0, -55.0)
@@ -391,7 +391,7 @@ direction()
 @test("the border of a part is named as that of any thing")
 borders()
   pinsAt(
-    raw"\transistor at:(100,100) {Q}{}",
+    raw"\transistor[at=(100,100)]{Q}{}",
     ("Q.right", 115.0, 100.0),
     ("Q.left", 80.0, 100.0),
     ("Q.below 5", 97.5, 75.0),
@@ -400,19 +400,19 @@ borders()
 @test("a scale makes a circuit smaller, words and all")
 scaled()
   widthOf(options: string) -> real
-    val done = attempted(s"\\use{circuit}\\setbox made \\hbox{\\circuit $options{\\resistor{(0,0) (100,0)}}}\\set wide = {wd(\"made\")}")
+    val done = attempted(s"\\usepackage{circuit}\\setbox made \\hbox{\\circuit[$options]{\\resistor{(0,0) (100,0)}}}\\set wide = {wd(\"made\")}")
     done.value("wide").asPoints.get
-  assertNear(widthOf("scale:0.5 "), widthOf("") / 2.0, 0.000001)
+  assertNear(widthOf("scale=0.5"), widthOf("") / 2.0, 0.000001)
 
 @test("the words of a circuit are not known outside it")
 wordsEnd()
-  refuses(raw"\use{circuit}\circuit {\wire{(0,0) (9,9)}}\resistor{(0,0) (9,9)}", "resistor")
+  refuses(raw"\usepackage{circuit}\circuit {\wire{(0,0) (9,9)}}\resistor{(0,0) (9,9)}", "resistor")
 
 @test("a wire reaches the pin of an earlier part, and one that is not there is an error")
 wireToPin()
-  val made = circuit(raw"\transistor at:(100,100) {Q1}{} \wire{Q1.base (20,100)}")
+  val made = circuit(raw"\transistor[at=(100,100)]{Q1}{} \wire{Q1.base (20,100)}")
   assert(alike(made.shapes.last.points, [(80.0, 100.0), (20.0, 100.0)]))
-  val wrong = raw"\use{circuit}\circuit {\transistor{Q1}{} \wire{Q1.X (20,100)}}"
+  val wrong = raw"\usepackage{circuit}\circuit {\transistor{Q1}{} \wire{Q1.X (20,100)}}"
   refuses(wrong, raw"\wire: 'Q1' has no pin 'X'; it has base, collector, emitter")
   val (_, place) = attempted(wrong).failure
   assert(place != "nowhere")
@@ -426,7 +426,7 @@ kindsOfEnds()
     (raw"{(\far, 1)} a", [(60.0, 1.0), (3.0, 4.0)]),
   ]
     val made = circuit(
-      s"\\coordinate{a}{(3,4)}\\transistor at:(100,100) {Q}{}\\wire{$ends}",
+      s"\\coordinate{a}{(3,4)}\\transistor[at=(100,100)]{Q}{}\\wire{$ends}",
       raw"\set far {60}",
     )
     if not alike(made.shapes.last.points, path) then fail(s"$ends: ${made.shapes.last.points}")
@@ -437,23 +437,23 @@ chains()
   for (x, y) in [(0.0, 0.0), (100.0, 0.0), (100.0, 100.0)] do assert(made.reaches(x, y))
   assertEq(made.outlines.length, 2)
 
-@test("the middle part of a wire is where turn: says, and a label by it")
+@test("the middle part of a wire is where turn says, and a label by it")
 wireTurns()
-  val across = circuit(raw"\wire route:hvh turn:0.25 {(0,0) (40,30)}").shapes(0).points
+  val across = circuit(raw"\wire[route=hvh, turn=0.25]{(0,0) (40,30)}").shapes(0).points
   assert(alike(across, [(0.0, 0.0), (10.0, 0.0), (10.0, 30.0), (40.0, 30.0)]))
-  val up = circuit(raw"\wire route:vhv {(0,0) (40,30)}").shapes(0).points
+  val up = circuit(raw"\wire[route=vhv]{(0,0) (40,30)}").shapes(0).points
   assert(alike(up, [(0.0, 0.0), (0.0, 15.0), (40.0, 15.0), (40.0, 30.0)]))
   // at the middle of the longest part, or so far along the whole
-  val label = circuit(raw"\wire route:hv [x]{(0,0) (100,30)}") label "x"
+  val label = circuit(raw"\wire[x, route=hv]{(0,0) (100,30)}") label "x"
   assertAt((label.middle.0, label.at.1), 50.0, 4.0)
-  val held = circuit(raw"\wire at:0.9 route:hv [x]{(0,0) (100,30)}") label "x"
+  val held = circuit(raw"\wire[x, at=0.9, route=hv]{(0,0) (100,30)}") label "x"
   assertAt((held.at.0, held.middle.1), 104.0, 17.0)
 
 @test("a wire has the line, the thickness and the color it is given")
 wireLooks()
-  assert(circuit(raw"\wire line:dashed {(0,0) (100,30)}").dashes)
-  assertEq(circuit(raw"\wire color:navy {(0,0) (100,30)}").strokes, [tone("navy")])
-  assertEq(circuit(raw"\resistor color:navy {(0,0) (100,30)}").strokes.distinct, [tone("navy")])
+  assert(circuit(raw"\wire[line=dashed]{(0,0) (100,30)}").dashes)
+  assertEq(circuit(raw"\wire[color=navy]{(0,0) (100,30)}").strokes, [tone("navy")])
+  assertEq(circuit(raw"\resistor[color=navy]{(0,0) (100,30)}").strokes.distinct, [tone("navy")])
 
 @test("the ring of a terminal is over the wires drawn after it")
 terminalOnTop()
@@ -480,16 +480,16 @@ circuitMistakes()
     (raw"\supply [x]{(0,0) (9,9)}", "a label is for one end, and '(0,0) (9,9)' has 2"),
     (raw"\junction{}", raw"\junction: an end is needed, {a}"),
     (raw"\resistor sid:below {(0,0) (90,0)}", raw"\resistor: unknown option 'sid:'"),
-    (raw"\resistor side:up {(0,0) (90,0)}", "'up' is no side; there are above, below, left, right"),
-    (raw"\terminal side:up {(0,0)}", raw"\terminal: 'up' is no side"),
-    (raw"\resistor kind:x {(0,0) (90,0)}", "'x' is no kind; there are fixed, variable"),
-    (raw"\capacitor kind:x {(0,0) (90,0)}", "'x' is no kind; there are plain, polarized"),
-    (raw"\source kind:x {(0,0) (90,0)}", "there are voltage, current, alternating"),
-    (raw"\diode kind:x {(0,0) (90,0)}", "there are plain, zener, light, photo"),
-    (raw"\transistor kind:x {Q}{}", "there are npn, pnp, nmos, pmos"),
+    (raw"\resistor[side=up]{(0,0) (90,0)}", "'up' is no side; there are above, below, left, right"),
+    (raw"\terminal[side=up]{(0,0)}", raw"\terminal: 'up' is no side"),
+    (raw"\resistor[kind=x]{(0,0) (90,0)}", "'x' is no kind; there are fixed, variable"),
+    (raw"\capacitor[kind=x]{(0,0) (90,0)}", "'x' is no kind; there are plain, polarized"),
+    (raw"\source[kind=x]{(0,0) (90,0)}", "there are voltage, current, alternating"),
+    (raw"\diode[kind=x]{(0,0) (90,0)}", "there are plain, zener, light, photo"),
+    (raw"\transistor[kind=x]{Q}{}", "there are npn, pnp, nmos, pmos"),
     (raw"\potentiometer{(0,0) (90,0)}", "three ends are needed, {a b wiper}"),
-    (raw"\wire route:x {(0,0) (9,9)}", "there are straight, hv, vh, hvh, vhv"),
-    (raw"\wire line:x {(0,0) (9,9)}", "there are solid, dashed, dotted"),
+    (raw"\wire[route=x]{(0,0) (9,9)}", "there are straight, hv, vh, hvh, vhv"),
+    (raw"\wire[line=x]{(0,0) (9,9)}", "there are solid, dashed, dotted"),
     (
       raw"\transistor{Q}{}\wire{Q (9,9)}",
       "'Q' has several pins; one is meant by Q.base, Q.collector",
@@ -501,23 +501,23 @@ circuitMistakes()
     (raw"\transistor{Q}{}\transistor{Q}{}", raw"\transistor: there is a 'Q' already"),
     (raw"\coordinate{Q}{(0,0)}\transistor{Q}{}", raw"\transistor: there is a 'Q' already"),
     (raw"\transistor{Q one}{}", "the name 'Q one' is to be one word"),
-    (raw"\transistor mirror:yes {Q}{}", "mirror: is on or off, not 'yes'"),
-    (raw"\transistor at:(0,0) right:(9,9) {Q}{}", "at: and right: both say where it stands"),
-    (raw"\transistor{Q}{}\transistor at:Q {R}{}", "'Q' stands there already"),
+    (raw"\transistor[mirror=yes]{Q}{}", "mirror is true or false, not 'yes'"),
+    (raw"\transistor[at=(0,0), right=(9,9)]{Q}{}", "at and right both say where it stands"),
+    (raw"\transistor{Q}{}\transistor[at=Q]{R}{}", "'Q' stands there already"),
     (
-      raw"\buzzer kind:loud {(0,0) (50,0)}",
+      raw"\buzzer[kind=loud]{(0,0) (50,0)}",
       raw"\buzzer: 'loud' is no kind; there are plain, polarized",
     ),
-    (raw"\amplifier top:x {U}{}", "'x' is no input; there are minus, plus"),
-    (raw"\amplifier pin:x {U}{}", "there is no pin 'x'; there are minus, plus, out"),
-    (raw"\andgate inputs:1 {G}{}", raw"\andgate: inputs: is a whole number from 2 to 32, not '1'"),
+    (raw"\amplifier[top=x]{U}{}", "'x' is no input; there are minus, plus"),
+    (raw"\amplifier[pin=x]{U}{}", "there is no pin 'x'; there are minus, plus, out"),
+    (raw"\andgate[inputs=1]{G}{}", raw"\andgate: inputs is a whole number from 2 to 32, not '1'"),
     (raw"\chip{U}{}", raw"\chip: it has no pins"),
-    (raw"\chip leftpins:{A A} {U}{}", "two pins are called 'A'"),
+    (raw"\chip[leftpins=A A]{U}{}", "two pins are called 'A'"),
   ]
-    refuses(s"\\use{circuit}\\circuit {$body}", message)
-  refuses(raw"\use{circuit}\circuit direction:up {}", raw"\circuit: 'up' is no direction")
-  refuses(raw"\use{circuit}\circuit scale:0 {}", raw"\circuit: scale: is more than 0, not 0")
-  refuses(raw"\use{circuit}\set circuitstandard {din}\circuit {}", "'din' is no standard")
+    refuses(s"\\usepackage{circuit}\\circuit{$body}", message)
+  refuses(raw"\usepackage{circuit}\circuit[direction=up]{}", raw"\circuit: 'up' is no direction")
+  refuses(raw"\usepackage{circuit}\circuit[scale=0]{}", raw"\circuit: scale is more than 0, not 0")
+  refuses(raw"\usepackage{circuit}\set circuitstandard {din}\circuit {}", "'din' is no standard")
 
 @test("what can be drawn and is probably wrong is warned of")
 warnings()
@@ -531,7 +531,7 @@ warnings()
       raw"\resistor{(0,0) (50,0)}\resistor{(0,5) (50,5)}",
       raw"\resistor at (25, 0) and \resistor at (25, 5) overlap",
     ),
-    (raw"\transistor at:(0,0) {Q}{}\transistor at:(9,0) {R}{}", "'Q' and 'R' overlap"),
+    (raw"\transistor[at=(0,0)]{Q}{}\transistor[at=(9,0)]{R}{}", "'Q' and 'R' overlap"),
     (
       raw"\resistor [R]{(0,0) (50,0)}\wire{(0,16) (50,16)}",
       raw"a wire goes through the label of \resistor at (25, 0)",
@@ -544,7 +544,7 @@ warnings()
     (raw"\wire [a long label for it]{(0,0) (30,0)}", "wide, and the wire there 30pt long"),
     (raw"\resistor{(5,5) (5,5)}", raw"\resistor: both ends are at (5, 5)"),
   ]
-    val said = attempted(s"\\use{circuit}\\circuit {$body}").warnings
+    val said = attempted(s"\\usepackage{circuit}\\circuit{$body}").warnings
     if not said.exists(_ contains message) then fail(s"$body: $said")
 
 @test("what is drawn well is not warned of")
@@ -557,14 +557,14 @@ noWarnings()
     raw"\resistor [R]{(0,0) (60,0)}\resistor [C]{(60,0) (120,0)}\ground{(0,0)}",
     raw"\transistor{Q}{Q}\wire{Q.base (-50,0)}\transistor{R}{}",
   ]
-    assertEq((body, attempted(s"\\use{circuit}\\circuit {$body}").warnings.length), (body, 0))
+    assertEq((body, attempted(s"\\usepackage{circuit}\\circuit{$body}").warnings.length), (body, 0))
 
 @test(
   "the input of a gate that has only one is a single end of a wire, whichever of its names is used"
 )
 singleInput()
   for body in [
-    raw"\notgate at:(50,0) {N}{}\wire{(0,0) N.in}",
-    raw"\buffergate at:(50,0) {N}{}\wire{(0,0) N.in1}",
+    raw"\notgate[at=(50,0)]{N}{}\wire{(0,0) N.in}",
+    raw"\buffergate[at=(50,0)]{N}{}\wire{(0,0) N.in1}",
   ]
-    assertEq(attempted(s"\\use{circuit}\\circuit {$body}").warnings, [], body)
+    assertEq(attempted(s"\\usepackage{circuit}\\circuit{$body}").warnings, [], body)

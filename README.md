@@ -3,7 +3,7 @@
 The package `circuit` draws schematics of electronics, and the gates of digital circuits.
 
 ```text
-\use{circuit}
+\usepackage{circuit}
 ```
 
 It comes with texish. A project with a manifest names it, with the version that it is set with:
@@ -15,16 +15,16 @@ texish add circuit
 ## Example
 
 ```texish
-\use{circuit}
+\usepackage{circuit}
 
-\circuit {
+\circuit{
   \coordinate{top}{(0,100)}  \coordinate{tap}{(0,50)}  \coordinate{bottom}{(0,0)}
-  \supply [4.5 V]{top}       \ground{bottom}
-  \resistor [$R_1$ 30 kΩ]{top tap}
-  \thermistor [$R_T$]{tap bottom}
-  \comparator top:plus right:tap gap:60 pin:plus {K}{}
+  \supply[4.5 V]{top}       \ground{bottom}
+  \resistor[$R_1$ 30 kΩ]{top tap}
+  \thermistor[$R_T$]{tap bottom}
+  \comparator[top=plus, right=tap, gap=60, pin=plus]{K}{}
   \wire{tap K.plus}          \junction{tap}
-  \terminal side:right [cold]{K.out}
+  \terminal[cold, side=right]{K.out}
 }
 ```
 
@@ -34,11 +34,11 @@ them, which has a dot, to the plus input of a comparator. The output of the comp
 ## \circuit
 
 ```text
-\circuit scale:1 direction:right {…}
+\circuit[scale=1, direction=right]{…}
 ```
 
 Draws a circuit. The commands below exist only in its braces, and whatever a `\picture` has may stand there too, such as
-`\coordinate{name}{(x,y)}`, which gives a point a name. `scale:` is the size of the whole, type and all. `direction:` is
+`\coordinate{name}{(x,y)}`, which gives a point a name. `scale` is the size of the whole, type and all. `direction` is
 where a placed part without a place of its own stands from the one before it: `right`, `below`, `left` or `above`.
 
 There are two kinds of parts. Those with two ends are drawn between two points. Those with more pins are placed.
@@ -57,13 +57,13 @@ Wires and parts with two ends take a list of ends. An end is one of these:
 ## Parts with two ends
 
 ```text
-\resistor [label] options {a b}
+\resistor[label, options]{a b}
 ```
 
 The sign is in the middle of the line from `a` to `b`, with leads to both, and turns with the line. With three ends or more
 there is a part between each and the next, and no label. All these commands have the same form.
 
-| Command | What it is | `kind:` |
+| Command | What it is | `kind` |
 |---|---|---|
 | `\resistor` | a resistor | `fixed`, `variable` |
 | `\thermistor` | a resistor that depends on heat | |
@@ -87,18 +87,18 @@ its anode, and that of a polarized capacitor or buzzer has the plus. In a batter
 
 | Option | What it is | Default |
 |---|---|---|
-| `[label]` | words beside the sign | none |
-| `side:` | where they are: `above`, `below`, `left` or `right` | over a level part, right of an upright one |
-| `kind:` | see above | the first kind |
-| `color:` | the ink of the part and its label | `circuitcolor` |
+| `label` | words beside the sign; first in the brackets it needs no name | none |
+| `side` | where they are: `above`, `below`, `left` or `right` | over a level part, right of an upright one |
+| `kind` | see above | the first kind |
+| `color` | the ink of the part and its label | `circuitcolor` |
 
 ```texish
-\circuit {
+\circuit{
   \coordinate{a}{(0,0)} \coordinate{b}{(0,70)} \coordinate{c}{(80,70)} \coordinate{d}{(160,70)} \coordinate{e}{(160,0)}
-  \battery [9 V] side:left {a b}
-  \switch [S]{b c}
-  \resistor [470 Ω]{c d}
-  \diode kind:light [D]{d e}
+  \battery[9 V, side=left]{a b}
+  \switch[S]{b c}
+  \resistor[470 Ω]{c d}
+  \diode[D, kind=light]{d e}
   \wire{e a}
 }
 ```
@@ -108,38 +108,38 @@ its anode, and that of a polarized capacitor or buzzer has the plus. In a batter
 ### \wire
 
 ```text
-\wire [label] options {a b c}
+\wire[label, options]{a b c}
 ```
 
 Draws a line through all the ends.
 
 | Option | What it is | Default |
 |---|---|---|
-| `route:` | `straight`; by its parts across and up or down `hv`, `vh`, `hvh` or `vhv` | `straight` |
-| `turn:` | where the middle part of `hvh` and `vhv` is, as a fraction of the way | `0.5` |
-| `line:` | `solid`, `dashed` or `dotted` | `solid` |
-| `rule:` | the thickness | `circuitrule` |
-| `color:` | the ink | `circuitcolor` |
-| `at:` | where the label is, as a fraction of the whole | the middle of the longest straight part |
-| `side:` | the side of the label | found by itself |
+| `route` | `straight`; by its parts across and up or down `hv`, `vh`, `hvh` or `vhv` | `straight` |
+| `turn` | where the middle part of `hvh` and `vhv` is, as a fraction of the way | `0.5` |
+| `line` | `solid`, `dashed` or `dotted` | `solid` |
+| `rule` | the thickness | `circuitrule` |
+| `color` | the ink | `circuitcolor` |
+| `at` | where the label is, as a fraction of the whole | the middle of the longest straight part |
+| `side` | the side of the label | found by itself |
 
 ### \junction, \terminal, \ground, \supply
 
 ```text
 \junction{a}
-\terminal [label] side:left {a}
+\terminal[label, side=left]{a}
 \ground{a}
-\supply [label]{a}
+\supply[label]{a}
 ```
 
 `\junction` is the dot where wires are joined. `\terminal` is a ring where the circuit goes on elsewhere; its label is at
-`side:`, `left` where nothing is said. `\ground` hangs below its end and `\supply` stands on it. All four take `color:`, and
+`side`, `left` where nothing is said. `\ground` hangs below its end and `\supply` stands on it. All four take `color`, and
 may have several ends, but then no label.
 
 ## Parts that are placed
 
 ```text
-\transistor options {name}{words}
+\transistor[options]{name}{words}
 ```
 
 The name is one word. The pins are then points, `Q1.base`, and so is the border, `Q1.above`. The words are printed at the
@@ -149,35 +149,35 @@ All placed parts take these options:
 
 | Option | What it is | Default |
 |---|---|---|
-| `at:` | a point for the middle: `at:(190,60)` | |
-| `above:` `below:` `left:` `right:` | the part or the point that this one is beside | after the part before it, in the `direction:` |
-| `gap:` | how far from it | `circuitgap` |
-| `pin:` | the pin that stands on the point, or level with it, in place of the middle | the middle |
-| `color:` | the ink | `circuitcolor` |
+| `at` | a point for the middle: `at=(190,60)` | |
+| `above` `below` `left` `right` | the part or the point that this one is beside | after the part before it, in the `direction` |
+| `gap` | how far from it | `circuitgap` |
+| `pin` | the pin that stands on the point, or level with it, in place of the middle | the middle |
+| `color` | the ink | `circuitcolor` |
 
 | Command | Pins | Own options |
 |---|---|---|
-| `\transistor` | `base`, `collector`, `emitter`, or `gate`, `drain`, `source` | `kind:npn`, `pnp`, `nmos` or `pmos`; `mirror:on` has the base at the right |
-| `\amplifier`, `\comparator` | `minus`, `plus`, `out` | `top:plus` has the plus above the minus |
-| `\chip` | those that it is given | `leftpins:{…}` and `rightpins:{…}`, from the top down |
-| `\andgate` `\nandgate` `\orgate` `\norgate` `\xorgate` `\xnorgate` | `in1`, `in2`, … from the top down, `out` | `inputs:2`, from 2 to 32 |
+| `\transistor` | `base`, `collector`, `emitter`, or `gate`, `drain`, `source` | `kind=npn`, `pnp`, `nmos` or `pmos`; `mirror` has the base at the right |
+| `\amplifier`, `\comparator` | `minus`, `plus`, `out` | `top=plus` has the plus above the minus |
+| `\chip` | those that it is given | `leftpins=GND TRIG` and `rightpins=VCC`, from the top down |
+| `\andgate` `\nandgate` `\orgate` `\norgate` `\xorgate` `\xnorgate` | `in1`, `in2`, … from the top down, `out` | `inputs=2`, from 2 to 32 |
 | `\notgate`, `\buffergate` | `in`, `out` | |
 
 The collector of an npn and the drain of an nmos are on top, and so are the emitter of a pnp and the source of a pmos. The
 supply of an amplifier is connected at `U1.above` and `U1.below`.
 
 ```texish
-\circuit {
-  \transistor at:(114,60) {Q1}{$Q_1$}
+\circuit{
+  \transistor[at=(114,60)]{Q1}{$Q_1$}
   \lamp{(120,130) Q1.collector}
-  \supply [12 V]{(120,130)}
-  \resistor [10 kΩ]{(30,60) Q1.base}
-  \terminal [in]{(30,60)}
+  \supply[12 V]{(120,130)}
+  \resistor[10 kΩ]{(30,60) Q1.base}
+  \terminal[in]{(30,60)}
   \ground{Q1.emitter}
 }
 \qquad
-\circuit {
-  \chip leftpins:{GND TRIG OUT RESET} rightpins:{VCC DISCH THRES CTRL} {U1}{NE555}
+\circuit{
+  \chip[leftpins=GND TRIG OUT RESET, rightpins=VCC DISCH THRES CTRL]{U1}{NE555}
 }
 ```
 
@@ -186,20 +186,20 @@ supply of an amplifier is connected at `U1.above` and `U1.below`.
 This is a half adder. The sum is the XOR of the two inputs, and the carry their AND:
 
 ```texish
-\circuit {
-  \xorgate at:(140,75) {X}{}
-  \andgate below:X gap:20 {N}{}
-  \terminal [$A$]{(30,80)}
-  \terminal [$B$]{(30,60)}
+\circuit{
+  \xorgate[at=(140,75)]{X}{}
+  \andgate[below=X, gap=20]{N}{}
+  \terminal[$A$]{(30,80)}
+  \terminal[$B$]{(30,60)}
   \wire{(30,80) X.in1}
   \wire{(30,60) (80,60) (80,70) X.in2}
-  \wire route:vh {(60,80) N.in1}
-  \wire route:vh {(80,60) N.in2}
+  \wire[route=vh]{(60,80) N.in1}
+  \wire[route=vh]{(80,60) N.in2}
   \junction{(60,80) (80,60)}
   \wire{X.out (X.right 25)}
-  \terminal side:right [sum]{(X.right 25)}
+  \terminal[sum, side=right]{(X.right 25)}
   \wire{N.out (N.right 25)}
-  \terminal side:right [carry]{(N.right 25)}
+  \terminal[carry, side=right]{(N.right 25)}
 }
 ```
 
@@ -210,16 +210,16 @@ and a gate a rectangle with a sign in it.
 
 ```texish
 \set circuitstandard {iec}
-\circuit {
-  \resistor [$R$]{(0,0) (70,0)}
-  \inductor [$L$]{(70,0) (140,0)}
-  \orgate at:(200,0) {G}{}
+\circuit{
+  \resistor[$R$]{(0,0) (70,0)}
+  \inductor[$L$]{(70,0) (140,0)}
+  \orgate[at=(200,0)]{G}{}
 }
 ```
 
 ## Settings
 
-Set a word or a color with `\set`, a length in `em` or a style with `\def`, after `\use{circuit}`.
+Set a word or a color with `\set`, a length in `em` or a style with `\newcommand`, after `\usepackage{circuit}`.
 
 | Name | What it is | Default |
 |---|---|---|
@@ -243,7 +243,7 @@ Set a word or a color with `\set`, a length in `em` or a style with `\def`, afte
 | `circuitjunctionsize` | the diameter of the dot of a junction | `0.36em` |
 | `circuitterminalsize` | the diameter of the ring of a terminal | `0.44em` |
 | `\circuitterminalfill` | the color inside that ring, which is that of what the drawing stands on | the page's |
-| `circuitenvelope` | `on` or `off`: the circle around a transistor | `on` |
+| `circuitenvelope` | `true` or `false`: the circle around a transistor | `true` |
 | `circuitpingap` | from pin to pin of a chip | `1.4em` |
 | `circuitpinwidth` | how long the pins of a chip are | `1em` |
 | `gatewidth` | how long the body of a gate is; it is no lower than that | `3em` |
@@ -257,7 +257,7 @@ At its end a circuit is looked over. Wires that meet, three or more, without a d
 whether they are joined. Write `\junction`:
 
 ```texish error
-\circuit {
+\circuit{
   \coordinate{m}{(60,0)}
   \wire{(0,0) m (120,0)}
   \resistor{m (60,-60)}
@@ -268,11 +268,11 @@ whether they are joined. Write `\junction`:
 \circuit: wires meet at (60, 0) without a \junction (line 5, column 1):
 ```
 
-Two things overlap, most often a label and a part. Use `side:`, or move one of them:
+Two things overlap, most often a label and a part. Use `side`, or move one of them:
 
 ```texish error
-\circuit {
-  \resistor [$R_1$]{(0,0) (60,0)}
+\circuit{
+  \resistor[$R_1$]{(0,0) (60,0)}
   \resistor{(0,20) (60,20)}
 }
 ```
@@ -284,7 +284,7 @@ Two things overlap, most often a label and a part. Use `side:`, or move one of t
 A pin that the part does not have, here because the pins of a gate are `in1` and `in2`:
 
 ```texish error
-\circuit {
+\circuit{
   \andgate{G}{}
   \wire{(-60,0) G.a}
 }
@@ -297,7 +297,7 @@ A pin that the part does not have, here because the pins of a gate are `in1` and
 A part with several pins used as an end:
 
 ```texish error
-\circuit {
+\circuit{
   \transistor{Q1}{}
   \wire{(-60,0) Q1}
 }
