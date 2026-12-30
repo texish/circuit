@@ -28,6 +28,9 @@ drawn(body: string, preamble: string = "") -> (Diagram, string -> Spot)
   val named = (name: string) -> pinOf(read(s"\\global\\coordinate{found}{($name)}"), "found")
   (only(diagramsOf(read(""))), named)
 
+// The options in brackets, and no brackets where there are none.
+private bracketed(options: string) -> string = if options == "" then "" else s"[$options]"
+
 private circuit(body: string, preamble: string = "") -> Diagram = drawn(body, preamble).0
 
 // How far a point is from the line through `a` and `b`.
@@ -190,7 +193,11 @@ slantedLabels()
 
 @test("the label of an LED is on the side away from its rays")
 ledLabel()
-  for kind in ["diode[kind=light]", "diode[kind=photo]", "photoresistor"], side in ["above", "below"]
+  for kind in [
+    "diode[kind=light]",
+    "diode[kind=photo]",
+    "photoresistor",
+  ], side in ["above", "below"]
     val made = circuit(s"\\$kind[D, side=$side]{(0,0) (100,0)}")
     val label = (made label "D").at.1
     val rays = made.points.filter(p -> math.abs(p.1) > 7.0)
@@ -374,7 +381,7 @@ places()
     ("below=Q, gap=10", 80.0, 50.0),
     ("above=Q, gap=10", 80.0, 150.0),
   ]
-    val (_, pin) = drawn(s"$first\\transistor[$place]{R}{}")
+    val (_, pin) = drawn(s"$first\\transistor${bracketed(place)}{R}{}")
     if not near(pin("R.base"), (x, y)) then fail(s"'$place': ${pin("R.base")}, not ($x, $y)")
   val (_, pin) = drawn(raw"\transistor[at=(100,100)]{Q}{}\transistor[left=Q, gap=10]{R}{}")
   assertAt(pin("R.base"), 35.0, 100.0)
@@ -400,7 +407,7 @@ borders()
 @test("a scale makes a circuit smaller, words and all")
 scaled()
   widthOf(options: string) -> real
-    val done = attempted(s"\\usepackage{circuit}\\setbox made \\hbox{\\circuit[$options]{\\resistor{(0,0) (100,0)}}}\\set wide = {wd(\"made\")}")
+    val done = attempted(s"\\usepackage{circuit}\\setbox made \\hbox{\\circuit${bracketed(options)}{\\resistor{(0,0) (100,0)}}}\\set wide = {wd(\"made\")}")
     done.value("wide").asPoints.get
   assertNear(widthOf("scale=0.5"), widthOf("") / 2.0, 0.000001)
 
