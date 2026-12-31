@@ -486,7 +486,7 @@ circuitMistakes()
     (raw"\wire [x]{(0,0) (9,9) (3,3)}", "a label needs two ends to stand between"),
     (raw"\supply [x]{(0,0) (9,9)}", "a label is for one end, and '(0,0) (9,9)' has 2"),
     (raw"\junction{}", raw"\junction: an end is needed, {a}"),
-    (raw"\resistor sid:below {(0,0) (90,0)}", raw"\resistor: unknown option 'sid:'"),
+    (raw"\resistor[sid=below]{(0,0) (90,0)}", raw"\resistor: unknown option 'sid'"),
     (raw"\resistor[side=up]{(0,0) (90,0)}", "'up' is no side; there are above, below, left, right"),
     (raw"\terminal[side=up]{(0,0)}", raw"\terminal: 'up' is no side"),
     (raw"\resistor[kind=x]{(0,0) (90,0)}", "'x' is no kind; there are fixed, variable"),
