@@ -177,7 +177,7 @@ slantedLabels()
   val slants = [(80, 10), (80, 40), (60, 60), (30, 80), (5, 80), (-60, 60), (-80, 20), (60, -60)]
   val sides = ["auto", "above", "below", "left", "right"]
   for (x, y) in slants, side in sides, text in ["R", "R = 100k"]
-    val made = circuit(s"\\resistor[$text, side=$side]{(200,200) (${200 + x},${200 + y})}")
+    val made = circuit(s"\\resistor[{$text}, side=$side]{(200,200) (${200 + x},${200 + y})}")
     val end = (200.0 + real(x), 200.0 + real(y))
     val label = made label text
     assertNear(clearance(label, (200.0, 200.0), end), 14.0, 0.0001)
